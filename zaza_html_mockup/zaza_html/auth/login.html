@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập · ZAZA SCM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+<style>
+  body{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#0F1720 0%, #111827 46%, #F4F6F9 46%);}
+  .login-card{ width:380px; }
+  .brand-mark{ width:44px;height:44px;border-radius:12px;background:var(--zaza-accent); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:19px; margin:0 auto 14px; }
+</style>
+</head>
+<body>
+  <div class="card-clean login-card p-4 p-sm-5 shadow-sm">
+    <div class="brand-mark">Z</div>
+    <h1 class="h5 fw-bold text-center mb-1">Đăng nhập ZAZA SCM</h1>
+    <p class="text-center section-sub mb-4">Hệ thống quản lý chuỗi cung ứng</p>
+
+    <!-- form action="/login" method="POST" -->
+    <form>
+      <div class="mb-3">
+        <label class="form-label-zaza">Email</label>
+        <input type="email" name="email" class="form-control form-control-zaza" placeholder="ten@zaza.vn" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label-zaza">Mật khẩu</label>
+        <input type="password" name="password" class="form-control form-control-zaza" placeholder="••••••••" required>
+      </div>
+      <div class="alert-inline danger d-none" id="login-error" style="background:var(--zaza-danger-bg); border-color:#F3C7C4; color:var(--zaza-danger);">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>Email hoặc mật khẩu không đúng.</span>
+      </div>
+      <button type="submit" class="btn btn-zaza w-100 mt-2">Đăng nhập</button>
+    </form>
+
+    <p class="text-center section-sub mt-4 mb-0" style="font-size:12px;">
+      Tài khoản do Admin cấp. Supplier dùng email + mật khẩu tạm được cấp khi tạo hồ sơ nhà cung cấp.
+    </p>
+  </div>
+</body>
+</html>

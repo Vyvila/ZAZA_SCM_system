@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · ZAZA SCM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body>
+<div class="zaza-shell">
+  <!-- ============ SIDEBAR ============
+       @role-gate: build this as a Blade partial (layouts/partials/sidebar.blade.php)
+       and wrap each <a> in @can(...) / role check per the "data-roles" attribute. -->
+  <aside class="zaza-sidebar">
+    <div class="brand">
+      <div class="mark">Z</div>
+      <div>
+        <div class="name">ZAZA SCM</div>
+        <div class="sub">Supply Chain Management</div>
+      </div>
+    </div>
+    <nav class="zaza-nav">
+      <div class="grp-label">Tổng quan</div>
+      <a href="../dashboard/index.html" class="nav-link active" data-roles="Admin|Warehouse Staff|Procurement & Finance Officer|Supplier"><!-- visible to: Admin, Warehouse Staff, Procurement & Finance Officer, Supplier --><span class="ic"><i class="bi bi-speedometer2"></i></span><span>Dashboard</span></a>
+      <div class="grp-label">Danh mục</div>
+      <a href="../products/index.html" class="nav-link" data-roles="Admin|Warehouse Staff|Procurement & Finance Officer"><!-- visible to: Admin, Warehouse Staff, Procurement & Finance Officer --><span class="ic"><i class="bi bi-box-seam"></i></span><span>Sản phẩm</span></a>
+      <a href="../categories/index.html" class="nav-link" data-roles="Admin"><!-- visible to: Admin --><span class="ic"><i class="bi bi-tags"></i></span><span>Danh mục SP</span></a>
+      <a href="../suppliers/index.html" class="nav-link" data-roles="Admin|Warehouse Staff|Procurement & Finance Officer"><!-- visible to: Admin, Warehouse Staff, Procurement & Finance Officer --><span class="ic"><i class="bi bi-truck"></i></span><span>Nhà cung cấp</span></a>
+      <div class="grp-label">Mua hàng</div>
+      <a href="../purchase-requests/index.html" class="nav-link" data-roles="Warehouse Staff|Procurement & Finance Officer|Admin"><!-- visible to: Warehouse Staff, Procurement & Finance Officer, Admin --><span class="ic"><i class="bi bi-file-earmark-plus"></i></span><span>Yêu cầu mua hàng</span></a>
+      <a href="../purchase-orders/index.html" class="nav-link" data-roles="Procurement & Finance Officer|Admin|Supplier"><!-- visible to: Procurement & Finance Officer, Admin, Supplier --><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span>Đơn đặt hàng (PO)</span></a>
+      <a href="../budgets/index.html" class="nav-link" data-roles="Procurement & Finance Officer|Admin"><!-- visible to: Procurement & Finance Officer, Admin --><span class="ic"><i class="bi bi-wallet2"></i></span><span>Ngân sách</span></a>
+      <div class="grp-label">Kho vận</div>
+      <a href="../goods-receipts/index.html" class="nav-link" data-roles="Warehouse Staff|Admin"><!-- visible to: Warehouse Staff, Admin --><span class="ic"><i class="bi bi-box-arrow-in-down"></i></span><span>Nhập kho</span></a>
+      <a href="../shipments/index.html" class="nav-link" data-roles="Warehouse Staff|Admin"><!-- visible to: Warehouse Staff, Admin --><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span>Xuất kho / Chuyển hàng</span></a>
+    </nav>
+    <div class="foot">v1.0 · ZAZA Retail</div>
+  </aside>
+
+  <div class="zaza-main">
+    <!-- ============ TOPBAR ============ -->
+    <header class="zaza-topbar">
+      <div>
+        <div class="page-title">Dashboard</div>
+        
+      </div>
+      <div class="zaza-user">
+        <span class="role-badge" data-bind="auth.user.role">Admin</span>
+        <div class="avatar" data-bind="auth.user.initials">AD</div>
+      </div>
+    </header>
+
+    <!-- ============ CONTENT ============ -->
+    <main class="zaza-content">
+      
+<div class="section-title">Chào buổi sáng 👋</div>
+<div class="section-sub mb-4">Tổng quan hệ thống hôm nay — dữ liệu theo thời gian thực.</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card-clean stat-card">
+      <div class="label">Sản phẩm sắp hết hàng</div>
+      <div class="value" data-bind="stats.low_stock_count">12</div>
+      <div class="delta" style="color:var(--zaza-warn)">Dưới reorder_point (BR08)</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-clean stat-card">
+      <div class="label">PO đang chờ duyệt</div>
+      <div class="value" data-bind="stats.po_pending_count">5</div>
+      <div class="delta" style="color:var(--zaza-muted)">Status: PendingApproval</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-clean stat-card">
+      <div class="label">Ngân sách tháng đã dùng</div>
+      <div class="value" data-bind="stats.budget_used_pct">62%</div>
+      <div class="delta" style="color:var(--zaza-ok)">allocated_amount vs used_amount</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-clean stat-card">
+      <div class="label">Lô hàng đang xử lý</div>
+      <div class="value" data-bind="stats.shipment_pending_count">8</div>
+      <div class="delta" style="color:var(--zaza-muted)">Status: Pending</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-clean p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="fw-bold" style="font-size:14.5px;">Cảnh báo tồn kho thấp</div>
+        <a href="../products/index.html" class="section-sub" style="text-decoration:none;">Xem tất cả →</a>
+      </div>
+      <table class="table table-zaza">
+        <thead><tr><th>Sản phẩm</th><th>Tồn kho</th><th>Ngưỡng</th><th></th></tr></thead>
+        <tbody data-bind="products.low_stock">
+          <tr>
+            <td>Áo thun cổ tròn – Trắng / M</td>
+            <td><span class="badge-status danger">4</span></td>
+            <td>10</td>
+            <td><a href="../purchase-requests/create.html" class="section-sub">Tạo yêu cầu mua →</a></td>
+          </tr>
+          <tr>
+            <td>Quần jean slimfit – Xanh / 30</td>
+            <td><span class="badge-status warn">7</span></td>
+            <td>15</td>
+            <td><a href="../purchase-requests/create.html" class="section-sub">Tạo yêu cầu mua →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-clean p-3">
+      <div class="fw-bold mb-2" style="font-size:14.5px;">PO chờ xử lý gần đây</div>
+      <table class="table table-zaza">
+        <thead><tr><th>PO</th><th>Trạng thái</th></tr></thead>
+        <tbody data-bind="purchase_orders.recent">
+          <tr><td>#PO-0231</td><td><span class="badge-status warn">Chờ duyệt</span></td></tr>
+          <tr><td>#PO-0230</td><td><span class="badge-status info">Đã gửi NCC</span></td></tr>
+          <tr><td>#PO-0229</td><td><span class="badge-status ok">NCC xác nhận</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    </main>
+  </div>
+</div>
+</body>
+</html>

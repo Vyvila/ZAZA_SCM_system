@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PurchaseRequestController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\CategoryController;
 use App\Models\Product;
 
 Route::get('/', function () {
@@ -29,6 +32,39 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/inventory', [InventoryController::class, 'index'])
         ->name('inventory.index')
         ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index')->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::middleware('role:Admin')->group(function () {
+        Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+    });
+
+    Route::get('/products', [ProductController::class, 'index'])
+        ->name('products.index')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::middleware('role:Admin')->group(function () {
+        Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    });
+
+    Route::get('/suppliers', [SupplierController::class, 'index'])
+        ->name('suppliers.index')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])
+        ->name('suppliers.show')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::middleware('role:Admin')->group(function () {
+        Route::get('/suppliers/create', [SupplierController::class, 'create'])->name('suppliers.create');
+        Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->name('suppliers.edit');
+        Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+    });
 
     Route::get('/purchase-requests', [PurchaseRequestController::class, 'index'])
         ->name('purchase-requests.index')

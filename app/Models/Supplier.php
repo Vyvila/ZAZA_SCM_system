@@ -8,6 +8,18 @@ class Supplier extends Model
 {
     protected $primaryKey = 'supplier_id';
 
+    protected $fillable = [
+        'user_id',
+        'company_name',
+        'phone',
+        'email',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
     public function products()
     {
         return $this->hasMany(Product::class, 'supplier_id', 'supplier_id');

@@ -9,6 +9,7 @@ use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\CategoryController;
@@ -148,6 +149,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/shipments', [ShipmentController::class, 'store'])
         ->name('shipments.store')
         ->middleware('role:Admin,Warehouse Staff');
+
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->name('reports.index')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::get('/reports/export', [ReportController::class, 'export'])
+        ->name('reports.export')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
 
     Route::middleware('role:Admin,Procurement & Finance Officer')->group(function () {
         Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');

@@ -50,6 +50,11 @@
                     <a href="{{ route('goods-receipts.index') }}" class="{{ request()->routeIs('goods-receipts.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-box-arrow-in-down"></i></span><span>Goods Receipts</span></a>
                     <a href="{{ route('shipments.index') }}" class="{{ request()->routeIs('shipments.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span>Shipments</span></a>
                 @endif
+
+                @if(in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']))
+                    <div class="grp-label">Reports</div>
+                    <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-bar-graph"></i></span><span>Reports</span></a>
+                @endif
             </nav>
             <div class="foot">v1.0 · ZAZA Retail</div>
         </aside>

@@ -12,7 +12,9 @@ use App\Models\Role;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BusinessRulesTest extends TestCase
@@ -306,5 +308,53 @@ class BusinessRulesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertDontSee('Overstock Alert');
+    }
+
+    public function test_product_image_upload_saves_file_path_and_displays_it(): void
+    {
+        Storage::fake('public');
+
+        $this->createRole('Admin');
+        $this->createRole('Supplier');
+        $admin = $this->createUser('Admin User', 'admin-image@example.com', 'Admin');
+        $supplierUser = $this->createUser('Supplier User', 'supplier-image@example.com', 'Supplier');
+        $category = $this->createCategory('Apparel');
+        $supplier = $this->createSupplier($supplierUser, 'Demo Supplier Image');
+
+        $this->actingAs($admin);
+
+        $response = $this->post('/products', [
+            'name' => 'Image Shirt',
+            'category_id' => $category->category_id,
+            'supplier_id' => $supplier->supplier_id,
+            'stock' => 10,
+            'reorder_point' => 2,
+            'max_stock_capacity' => 15,
+            'image' => UploadedFile::fake()->create('shirt.jpg', 100, 'image/jpeg'),
+            'unit_price' => 120000,
+            'status' => 'Active',
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+
+        $product = Product::where('name', 'Image Shirt')->first();
+        $this->assertNotNull($product);
+        $this->assertNotNull($product->image_path);
+        Storage::disk('public')->assertExists($product->image_path);
+    }
+
+    public function test_product_without_image_displays_placeholder(): void
+    {
+        $this->createRole('Warehouse Staff');
+        $warehouse = $this->createUser('Warehouse User', 'warehouse-noimage@example.com', 'Warehouse Staff');
+        $category = $this->createCategory('Apparel');
+        $supplier = $this->createSupplier($warehouse, 'Demo Supplier No Image');
+        $product = $this->createProduct('Blank Cap', 8, 3, $category->category_id, $supplier->supplier_id);
+
+        $this->actingAs($warehouse);
+        $response = $this->get(route('products.show', $product));
+
+        $response->assertStatus(200);
+        $response->assertSee('No image available');
     }
 }

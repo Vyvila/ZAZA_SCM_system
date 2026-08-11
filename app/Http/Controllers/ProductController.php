@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -23,9 +24,22 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        Product::create($this->validated($request));
+        $data = $this->validated($request);
+
+        if ($request->hasFile('image') && $request->file('image')->isValid()) {
+            $data['image_path'] = $request->file('image')->store('products', 'public');
+        }
+
+        unset($data['image']);
+
+        Product::create($data);
 
         return redirect()->route('products.index')->with('success', 'Product created successfully.');
+    }
+
+    public function show(Product $product)
+    {
+        return view('products.show', ['product' => $product->load(['category', 'supplier'])]);
     }
 
     public function edit(Product $product)
@@ -35,7 +49,18 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
-        $product->update($this->validated($request));
+        $data = $this->validated($request);
+
+        if ($request->hasFile('image') && $request->file('image')->isValid()) {
+            if ($product->image_path) {
+                Storage::disk('public')->delete($product->image_path);
+            }
+            $data['image_path'] = $request->file('image')->store('products', 'public');
+        }
+
+        unset($data['image']);
+
+        $product->update($data);
 
         return redirect()->route('products.index')->with('success', 'Product updated successfully.');
     }
@@ -64,6 +89,7 @@ class ProductController extends Controller
             'stock' => ['required', 'integer', 'min:0'],
             'reorder_point' => ['required', 'integer', 'min:0'],
             'max_stock_capacity' => ['nullable', 'integer', 'min:0'],
+            'image' => ['nullable', 'image', 'max:2048'],
             'unit_price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', 'in:Active,Inactive'],
         ]);

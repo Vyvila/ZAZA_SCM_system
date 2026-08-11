@@ -53,9 +53,6 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
     });
 
-    Route::get('/products', [ProductController::class, 'index'])
-        ->name('products.index')
-        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
     Route::middleware('role:Admin')->group(function () {
         Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
         Route::post('/products', [ProductController::class, 'store'])->name('products.store');
@@ -63,6 +60,13 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
     });
+
+    Route::get('/products', [ProductController::class, 'index'])
+        ->name('products.index')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::get('/products/{product}', [ProductController::class, 'show'])
+        ->name('products.show')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
 
     Route::get('/suppliers', [SupplierController::class, 'index'])
         ->name('suppliers.index')

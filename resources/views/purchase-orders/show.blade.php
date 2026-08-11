@@ -27,6 +27,8 @@
     <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th class="ps-3">Product</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>@foreach($purchaseOrder->items as $item)<tr><td class="ps-3 fw-semibold">{{ $item->product->name ?? '—' }}</td><td>{{ $item->quantity }}</td><td>{{ number_format((float) $item->price, 2) }}</td><td>{{ number_format((float) ($item->price * $item->quantity), 2) }}</td></tr>@endforeach</tbody></table></div>
 </div>
 
+@php($role = Auth::user()->role->role_name ?? '')
+
 @if($purchaseOrder->status === 'Draft')
     <div class="card-clean p-3 mt-3"><form method="POST" action="{{ route('purchase-orders.submit', $purchaseOrder) }}">@csrf<button class="btn btn-primary" type="submit">Submit for Approval</button></form></div>
 @endif
@@ -36,5 +38,20 @@
         <form method="POST" action="{{ route('purchase-orders.approve', $purchaseOrder) }}">@csrf<button class="btn btn-success" type="submit">Approve</button></form>
         <form method="POST" action="{{ route('purchase-orders.reject', $purchaseOrder) }}">@csrf<button class="btn btn-outline-danger" type="submit">Reject</button></form>
     </div>
+@endif
+
+@if($purchaseOrder->status === 'Approved' && in_array($role, ['Admin', 'Procurement & Finance Officer']))
+    <div class="card-clean p-3 mt-3"><form method="POST" action="{{ route('purchase-orders.send', $purchaseOrder) }}">@csrf<button class="btn btn-warning" type="submit">Send to Supplier</button></form></div>
+@endif
+
+@if($purchaseOrder->status === 'Sent' && $role === 'Supplier')
+    <div class="card-clean p-3 mt-3 d-flex gap-2">
+        <form method="POST" action="{{ route('purchase-orders.confirm', $purchaseOrder) }}">@csrf<button class="btn btn-success" type="submit">Confirm Order</button></form>
+        <form method="POST" action="{{ route('purchase-orders.reject.supplier', $purchaseOrder) }}">@csrf<button class="btn btn-outline-danger" type="submit">Reject Order</button></form>
+    </div>
+@endif
+
+@if($purchaseOrder->status === 'Confirmed' && in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']))
+    <div class="card-clean p-3 mt-3"><a class="btn btn-primary" href="{{ route('goods-receipts.create', $purchaseOrder) }}">Receive Goods</a></div>
 @endif
 @endsection

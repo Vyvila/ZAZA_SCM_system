@@ -20,7 +20,7 @@
             <label for="status" class="form-label-zaza">Status</label>
             <select id="status" name="status" class="form-select form-select-zaza">
                 <option value="">All statuses</option>
-                @foreach(['Draft', 'PendingApproval', 'Approved', 'Rejected'] as $status)
+                @foreach(['Draft', 'PendingApproval', 'Approved', 'Sent', 'Confirmed', 'Rejected', 'RejectedBySupplier', 'Completed'] as $status)
                     <option value="{{ $status }}" @selected(request('status') === $status)>{{ $status }}</option>
                 @endforeach
             </select>

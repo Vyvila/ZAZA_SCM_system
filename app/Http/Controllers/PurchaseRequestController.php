@@ -56,7 +56,7 @@ class PurchaseRequestController extends Controller
 
     public function show(PurchaseRequestModel $purchaseRequest)
     {
-        $purchaseRequest->load(['requester', 'items.product']);
+        $purchaseRequest->load(['requester', 'items.product', 'purchaseOrder']);
 
         return view('purchase-requests.show', compact('purchaseRequest'));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Budget;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
@@ -51,6 +52,18 @@ class PurchaseOrderController extends Controller
             'budget' => ['required', 'numeric', 'min:0'],
         ]);
 
+        $activeBudget = Budget::where('status', 'Active')
+            ->where('period', now()->format('Y-m'))
+            ->first();
+
+        if (! $activeBudget) {
+            return back()->withErrors(['budget' => 'No active budget is configured for the current period.']);
+        }
+
+        if (! $activeBudget->hasAvailable($validated['budget'])) {
+            return back()->withErrors(['budget' => sprintf('Insufficient budget remaining. Remaining: %s', number_format($activeBudget->remaining(), 2))]);
+        }
+
         DB::transaction(function () use ($purchaseRequest, $validated) {
             $purchaseOrder = PurchaseOrder::create([
                 'request_id' => $purchaseRequest->request_id,
@@ -86,6 +99,18 @@ class PurchaseOrderController extends Controller
             return back()->withErrors(['status' => 'Only draft purchase orders can be submitted for approval.']);
         }
 
+        $activeBudget = Budget::where('status', 'Active')
+            ->where('period', now()->format('Y-m'))
+            ->first();
+
+        if (! $activeBudget) {
+            return back()->withErrors(['budget' => 'No active budget is configured for the current period.']);
+        }
+
+        if (! $activeBudget->hasAvailable($purchaseOrder->budget)) {
+            return back()->withErrors(['budget' => sprintf('Insufficient budget remaining. Remaining: %s', number_format($activeBudget->remaining(), 2))]);
+        }
+
         $purchaseOrder->update(['status' => 'PendingApproval']);
 
         return back()->with('success', 'Purchase order submitted for approval.');
@@ -97,10 +122,26 @@ class PurchaseOrderController extends Controller
             return back()->withErrors(['status' => 'Only purchase orders pending approval can be approved.']);
         }
 
-        $purchaseOrder->update([
-            'status' => 'Approved',
-            'approved_by' => Auth::id(),
-        ]);
+        $activeBudget = Budget::where('status', 'Active')
+            ->where('period', now()->format('Y-m'))
+            ->first();
+
+        if (! $activeBudget) {
+            return back()->withErrors(['budget' => 'No active budget is configured for the current period.']);
+        }
+
+        if (! $activeBudget->hasAvailable($purchaseOrder->budget)) {
+            return back()->withErrors(['budget' => sprintf('Insufficient budget remaining. Remaining: %s', number_format($activeBudget->remaining(), 2))]);
+        }
+
+        DB::transaction(function () use ($purchaseOrder, $activeBudget) {
+            $activeBudget->increment('used_amount', $purchaseOrder->budget);
+
+            $purchaseOrder->update([
+                'status' => 'Approved',
+                'approved_by' => Auth::id(),
+            ]);
+        });
 
         return back()->with('success', 'Purchase order approved.');
     }
@@ -117,5 +158,38 @@ class PurchaseOrderController extends Controller
         ]);
 
         return back()->with('success', 'Purchase order rejected.');
+    }
+
+    public function sendToSupplier(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->status !== 'Approved') {
+            return back()->withErrors(['status' => 'Only approved purchase orders can be sent to suppliers.']);
+        }
+
+        $purchaseOrder->update(['status' => 'Sent']);
+
+        return back()->with('success', 'Purchase order sent to supplier.');
+    }
+
+    public function confirmBySupplier(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->status !== 'Sent') {
+            return back()->withErrors(['status' => 'Only sent purchase orders can be confirmed by supplier.']);
+        }
+
+        $purchaseOrder->update(['status' => 'Confirmed']);
+
+        return back()->with('success', 'Purchase order confirmed by supplier.');
+    }
+
+    public function rejectBySupplier(PurchaseOrder $purchaseOrder)
+    {
+        if ($purchaseOrder->status !== 'Sent') {
+            return back()->withErrors(['status' => 'Only sent purchase orders can be rejected by supplier.']);
+        }
+
+        $purchaseOrder->update(['status' => 'RejectedBySupplier']);
+
+        return back()->with('success', 'Purchase order rejected by supplier.');
     }
 }

@@ -10,6 +10,8 @@ use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\Role;
+use App\Models\Shipment;
+use App\Models\ShipmentItem;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -124,16 +126,16 @@ class DatabaseSeeder extends Seeder
         }
 
         $productsData = [
-            ['name' => 'Classic T-Shirt', 'category' => 0, 'supplier' => 0, 'stock' => 12, 'reorder_point' => 5, 'unit_price' => 180000],
-            ['name' => 'Denim Jeans', 'category' => 0, 'supplier' => 1, 'stock' => 4, 'reorder_point' => 5, 'unit_price' => 320000],
-            ['name' => 'Running Shoes', 'category' => 1, 'supplier' => 0, 'stock' => 8, 'reorder_point' => 4, 'unit_price' => 650000],
+            ['name' => 'Classic T-Shirt', 'category' => 0, 'supplier' => 0, 'stock' => 40, 'reorder_point' => 5, 'unit_price' => 180000],
+            ['name' => 'Denim Jeans', 'category' => 0, 'supplier' => 1, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 320000],
+            ['name' => 'Running Shoes', 'category' => 1, 'supplier' => 0, 'stock' => 25, 'reorder_point' => 4, 'unit_price' => 650000],
             ['name' => 'Leather Belt', 'category' => 2, 'supplier' => 2, 'stock' => 2, 'reorder_point' => 3, 'unit_price' => 220000],
-            ['name' => 'Canvas Backpack', 'category' => 2, 'supplier' => 1, 'stock' => 9, 'reorder_point' => 4, 'unit_price' => 410000],
-            ['name' => 'Scented Candle', 'category' => 3, 'supplier' => 2, 'stock' => 3, 'reorder_point' => 4, 'unit_price' => 150000],
-            ['name' => 'Ceramic Mug', 'category' => 3, 'supplier' => 0, 'stock' => 11, 'reorder_point' => 6, 'unit_price' => 120000],
+            ['name' => 'Canvas Backpack', 'category' => 2, 'supplier' => 1, 'stock' => 30, 'reorder_point' => 4, 'unit_price' => 410000],
+            ['name' => 'Scented Candle', 'category' => 3, 'supplier' => 2, 'stock' => 12, 'reorder_point' => 4, 'unit_price' => 150000],
+            ['name' => 'Ceramic Mug', 'category' => 3, 'supplier' => 0, 'stock' => 20, 'reorder_point' => 6, 'unit_price' => 120000],
             ['name' => 'Wool Scarf', 'category' => 2, 'supplier' => 1, 'stock' => 1, 'reorder_point' => 3, 'unit_price' => 240000],
-            ['name' => 'Zip Hoodie', 'category' => 0, 'supplier' => 2, 'stock' => 6, 'reorder_point' => 4, 'unit_price' => 390000],
-            ['name' => 'Office Tote', 'category' => 3, 'supplier' => 0, 'stock' => 7, 'reorder_point' => 5, 'unit_price' => 280000],
+            ['name' => 'Zip Hoodie', 'category' => 0, 'supplier' => 2, 'stock' => 22, 'reorder_point' => 4, 'unit_price' => 390000],
+            ['name' => 'Office Tote', 'category' => 3, 'supplier' => 0, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 280000],
         ];
 
         foreach ($productsData as $productData) {
@@ -169,65 +171,119 @@ class DatabaseSeeder extends Seeder
 
         $warehouseUser = $warehouseUsers->first();
 
-        $purchaseRequest1 = PurchaseRequest::create([
-            'requested_by' => $warehouseUser->user_id,
-            'request_date' => now()->subDays(2),
-            'status' => 'Pending',
-        ]);
-        $purchaseRequest2 = PurchaseRequest::create([
-            'requested_by' => $warehouseUser->user_id,
-            'request_date' => now()->subDay(),
-            'status' => 'Reviewed',
-        ]);
-        $purchaseRequest3 = PurchaseRequest::create([
-            'requested_by' => $warehouseUsers->last()->user_id,
-            'request_date' => now(),
-            'status' => 'Reviewed',
-        ]);
-
         $products = Product::all()->keyBy('name');
 
-        foreach ([
-            [$purchaseRequest1, 'Classic T-Shirt', 4],
-            [$purchaseRequest1, 'Ceramic Mug', 6],
-            [$purchaseRequest2, 'Running Shoes', 3],
-            [$purchaseRequest2, 'Canvas Backpack', 2],
-            [$purchaseRequest3, 'Office Tote', 4],
-            [$purchaseRequest3, 'Zip Hoodie', 2],
-        ] as [$request, $productName, $quantity]) {
+        $purchaseRequestsData = [
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(8), 'status' => 'Pending'],
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(7), 'status' => 'Pending'],
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(6), 'status' => 'Pending'],
+            ['requested_by' => $warehouseUsers->last()->user_id, 'request_date' => now()->subDays(5), 'status' => 'Pending'],
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(4), 'status' => 'Reviewed'],
+            ['requested_by' => $warehouseUsers->last()->user_id, 'request_date' => now()->subDays(3), 'status' => 'Reviewed'],
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(2), 'status' => 'Reviewed'],
+            ['requested_by' => $warehouseUsers->last()->user_id, 'request_date' => now()->subDay(), 'status' => 'Reviewed'],
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(9), 'status' => 'Pending'],
+            ['requested_by' => $warehouseUsers->last()->user_id, 'request_date' => now()->subDays(10), 'status' => 'Pending'],
+            ['requested_by' => $warehouseUser->user_id, 'request_date' => now()->subDays(11), 'status' => 'Reviewed'],
+            ['requested_by' => $warehouseUsers->last()->user_id, 'request_date' => now()->subDays(12), 'status' => 'Reviewed'],
+        ];
+
+        $createdPurchaseRequests = [];
+        foreach ($purchaseRequestsData as $requestData) {
+            $createdPurchaseRequests[] = PurchaseRequest::create([
+                'requested_by' => $requestData['requested_by'],
+                'request_date' => $requestData['request_date'],
+                'status' => $requestData['status'],
+            ]);
+        }
+
+        $requestItems = [
+            [0, 'Classic T-Shirt', 6],
+            [0, 'Ceramic Mug', 8],
+            [1, 'Running Shoes', 4],
+            [1, 'Canvas Backpack', 3],
+            [2, 'Office Tote', 5],
+            [2, 'Zip Hoodie', 3],
+            [3, 'Denim Jeans', 3],
+            [3, 'Scented Candle', 4],
+            [4, 'Classic T-Shirt', 5],
+            [4, 'Canvas Backpack', 2],
+            [5, 'Running Shoes', 2],
+            [5, 'Office Tote', 4],
+            [6, 'Leather Belt', 2],
+            [6, 'Wool Scarf', 2],
+            [7, 'Ceramic Mug', 4],
+            [7, 'Zip Hoodie', 2],
+            [8, 'Classic T-Shirt', 4],
+            [8, 'Running Shoes', 2],
+            [9, 'Denim Jeans', 2],
+            [9, 'Canvas Backpack', 2],
+            [10, 'Office Tote', 3],
+            [10, 'Scented Candle', 3],
+            [11, 'Ceramic Mug', 2],
+            [11, 'Classic T-Shirt', 2],
+        ];
+
+        foreach ($requestItems as [$requestIndex, $productName, $quantity]) {
             PurchaseRequestItem::create([
-                'request_id' => $request->request_id,
+                'request_id' => $createdPurchaseRequests[$requestIndex]->request_id,
                 'product_id' => $products[$productName]->product_id,
                 'quantity' => $quantity,
             ]);
         }
 
-        $purchaseOrder1 = PurchaseOrder::create([
-            'request_id' => $purchaseRequest2->request_id,
-            'approved_by' => $createdUsers[3]->user_id,
-            'budget' => 3000000,
-            'status' => 'PendingApproval',
-        ]);
+        $poDefinitions = [
+            ['request_index' => 0, 'status' => 'Draft', 'budget' => 1200000, 'items' => [['product' => 'Denim Jeans', 'quantity' => 2, 'price' => 320000], ['product' => 'Scented Candle', 'quantity' => 4, 'price' => 150000]]],
+            ['request_index' => 1, 'status' => 'Draft', 'budget' => 950000, 'items' => [['product' => 'Leather Belt', 'quantity' => 3, 'price' => 220000], ['product' => 'Wool Scarf', 'quantity' => 2, 'price' => 240000]]],
+            ['request_index' => 2, 'status' => 'PendingApproval', 'budget' => 1800000, 'items' => [['product' => 'Classic T-Shirt', 'quantity' => 4, 'price' => 180000], ['product' => 'Ceramic Mug', 'quantity' => 5, 'price' => 120000]]],
+            ['request_index' => 3, 'status' => 'PendingApproval', 'budget' => 1450000, 'items' => [['product' => 'Running Shoes', 'quantity' => 3, 'price' => 650000], ['product' => 'Canvas Backpack', 'quantity' => 2, 'price' => 410000]]],
+            ['request_index' => 4, 'status' => 'Confirmed', 'budget' => 2200000, 'items' => [['product' => 'Office Tote', 'quantity' => 4, 'price' => 280000], ['product' => 'Zip Hoodie', 'quantity' => 2, 'price' => 390000]]],
+            ['request_index' => 5, 'status' => 'Confirmed', 'budget' => 1650000, 'items' => [['product' => 'Classic T-Shirt', 'quantity' => 5, 'price' => 180000], ['product' => 'Canvas Backpack', 'quantity' => 2, 'price' => 410000]]],
+            ['request_index' => 6, 'status' => 'Confirmed', 'budget' => 2800000, 'items' => [['product' => 'Running Shoes', 'quantity' => 4, 'price' => 650000], ['product' => 'Office Tote', 'quantity' => 3, 'price' => 280000]]],
+            ['request_index' => 7, 'status' => 'Confirmed', 'budget' => 1900000, 'items' => [['product' => 'Denim Jeans', 'quantity' => 3, 'price' => 320000], ['product' => 'Ceramic Mug', 'quantity' => 4, 'price' => 120000]]],
+            ['request_index' => 8, 'status' => 'Confirmed', 'budget' => 2400000, 'items' => [['product' => 'Classic T-Shirt', 'quantity' => 4, 'price' => 180000], ['product' => 'Running Shoes', 'quantity' => 2, 'price' => 650000]]],
+            ['request_index' => 9, 'status' => 'Confirmed', 'budget' => 1750000, 'items' => [['product' => 'Denim Jeans', 'quantity' => 2, 'price' => 320000], ['product' => 'Canvas Backpack', 'quantity' => 2, 'price' => 410000]]],
+            ['request_index' => 10, 'status' => 'Sent', 'budget' => 2100000, 'items' => [['product' => 'Office Tote', 'quantity' => 3, 'price' => 280000], ['product' => 'Scented Candle', 'quantity' => 3, 'price' => 150000]]],
+            ['request_index' => 11, 'status' => 'Completed', 'budget' => 2600000, 'items' => [['product' => 'Ceramic Mug', 'quantity' => 2, 'price' => 120000], ['product' => 'Classic T-Shirt', 'quantity' => 2, 'price' => 180000]]],
+        ];
 
-        $purchaseOrder2 = PurchaseOrder::create([
-            'request_id' => $purchaseRequest3->request_id,
-            'approved_by' => $createdUsers[3]->user_id,
-            'budget' => 1800000,
-            'status' => 'Confirmed',
-        ]);
-
-        foreach ([
-            [$purchaseOrder1, 'Running Shoes', 3, 650000],
-            [$purchaseOrder1, 'Canvas Backpack', 2, 410000],
-            [$purchaseOrder2, 'Office Tote', 4, 280000],
-            [$purchaseOrder2, 'Zip Hoodie', 2, 390000],
-        ] as [$order, $productName, $quantity, $price]) {
-            PurchaseOrderItem::create([
-                'po_id' => $order->po_id,
-                'product_id' => $products[$productName]->product_id,
-                'quantity' => $quantity,
-                'price' => $price,
+        foreach ($poDefinitions as $poDefinition) {
+            $purchaseOrder = PurchaseOrder::create([
+                'request_id' => $createdPurchaseRequests[$poDefinition['request_index']]->request_id,
+                'approved_by' => $createdUsers[3]->user_id,
+                'budget' => $poDefinition['budget'],
+                'status' => $poDefinition['status'],
             ]);
+
+            foreach ($poDefinition['items'] as $poItem) {
+                PurchaseOrderItem::create([
+                    'po_id' => $purchaseOrder->po_id,
+                    'product_id' => $products[$poItem['product']]->product_id,
+                    'quantity' => $poItem['quantity'],
+                    'price' => $poItem['price'],
+                ]);
+            }
+        }
+
+        $shipmentsData = [
+            ['created_by' => $warehouseUser->user_id, 'status' => 'Completed', 'items' => [['product' => 'Classic T-Shirt', 'quantity' => 6], ['product' => 'Canvas Backpack', 'quantity' => 3]]],
+            ['created_by' => $warehouseUsers->last()->user_id, 'status' => 'Pending', 'items' => [['product' => 'Running Shoes', 'quantity' => 2], ['product' => 'Office Tote', 'quantity' => 2]]],
+            ['created_by' => $warehouseUser->user_id, 'status' => 'Rejected', 'items' => [['product' => 'Leather Belt', 'quantity' => 5], ['product' => 'Wool Scarf', 'quantity' => 5]]],
+        ];
+
+        foreach ($shipmentsData as $shipmentData) {
+            $shipment = Shipment::create([
+                'created_by' => $shipmentData['created_by'],
+                'status' => $shipmentData['status'],
+            ]);
+
+            foreach ($shipmentData['items'] as $shipmentItem) {
+                ShipmentItem::create([
+                    'shipment_id' => $shipment->shipment_id,
+                    'product_id' => $products[$shipmentItem['product']]->product_id,
+                    'quantity' => $shipmentItem['quantity'],
+                ]);
+            }
         }
     }
 }

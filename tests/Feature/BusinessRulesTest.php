@@ -52,7 +52,7 @@ class BusinessRulesTest extends TestCase
         ]);
     }
 
-    protected function createProduct(string $name, int $stock, int $reorderPoint, int $categoryId, int $supplierId): Product
+    protected function createProduct(string $name, int $stock, int $reorderPoint, int $categoryId, int $supplierId, ?int $maxStockCapacity = null): Product
     {
         return Product::create([
             'category_id' => $categoryId,
@@ -60,6 +60,7 @@ class BusinessRulesTest extends TestCase
             'name' => $name,
             'stock' => $stock,
             'reorder_point' => $reorderPoint,
+            'max_stock_capacity' => $maxStockCapacity,
             'unit_price' => 100000,
             'status' => 'Active',
         ]);
@@ -273,5 +274,37 @@ class BusinessRulesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Boots');
+    }
+
+    public function test_br10_overstock_alert_is_shown_when_stock_exceeds_max_stock_capacity(): void
+    {
+        $this->createRole('Warehouse Staff');
+        $warehouse = $this->createUser('Warehouse User', 'warehouse-br10@example.com', 'Warehouse Staff');
+        $category = $this->createCategory('Apparel');
+        $supplier = $this->createSupplier($warehouse, 'Demo Supplier 10');
+        $this->createProduct('Oversized Jacket', 20, 5, $category->category_id, $supplier->supplier_id, 15);
+
+        $this->actingAs($warehouse);
+        $response = $this->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertSee('Overstock Alert');
+        $response->assertSee('Oversized Jacket');
+        $response->assertSee('15');
+    }
+
+    public function test_br10_products_without_max_stock_capacity_are_not_flagged_as_overstock(): void
+    {
+        $this->createRole('Warehouse Staff');
+        $warehouse = $this->createUser('Warehouse User', 'warehouse-br10-null@example.com', 'Warehouse Staff');
+        $category = $this->createCategory('Apparel');
+        $supplier = $this->createSupplier($warehouse, 'Demo Supplier 10 Null');
+        $this->createProduct('Flexible Pants', 20, 5, $category->category_id, $supplier->supplier_id);
+
+        $this->actingAs($warehouse);
+        $response = $this->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertDontSee('Overstock Alert');
     }
 }

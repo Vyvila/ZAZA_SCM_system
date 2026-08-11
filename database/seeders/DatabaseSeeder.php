@@ -126,11 +126,11 @@ class DatabaseSeeder extends Seeder
         }
 
         $productsData = [
-            ['name' => 'Classic T-Shirt', 'category' => 0, 'supplier' => 0, 'stock' => 40, 'reorder_point' => 5, 'unit_price' => 180000],
+            ['name' => 'Classic T-Shirt', 'category' => 0, 'supplier' => 0, 'stock' => 40, 'reorder_point' => 5, 'max_stock_capacity' => 30, 'unit_price' => 180000],
             ['name' => 'Denim Jeans', 'category' => 0, 'supplier' => 1, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 320000],
-            ['name' => 'Running Shoes', 'category' => 1, 'supplier' => 0, 'stock' => 25, 'reorder_point' => 4, 'unit_price' => 650000],
+            ['name' => 'Running Shoes', 'category' => 1, 'supplier' => 0, 'stock' => 25, 'reorder_point' => 4, 'max_stock_capacity' => 20, 'unit_price' => 650000],
             ['name' => 'Leather Belt', 'category' => 2, 'supplier' => 2, 'stock' => 2, 'reorder_point' => 3, 'unit_price' => 220000],
-            ['name' => 'Canvas Backpack', 'category' => 2, 'supplier' => 1, 'stock' => 30, 'reorder_point' => 4, 'unit_price' => 410000],
+            ['name' => 'Canvas Backpack', 'category' => 2, 'supplier' => 1, 'stock' => 30, 'reorder_point' => 4, 'max_stock_capacity' => 35, 'unit_price' => 410000],
             ['name' => 'Scented Candle', 'category' => 3, 'supplier' => 2, 'stock' => 12, 'reorder_point' => 4, 'unit_price' => 150000],
             ['name' => 'Ceramic Mug', 'category' => 3, 'supplier' => 0, 'stock' => 20, 'reorder_point' => 6, 'unit_price' => 120000],
             ['name' => 'Wool Scarf', 'category' => 2, 'supplier' => 1, 'stock' => 1, 'reorder_point' => 3, 'unit_price' => 240000],
@@ -145,6 +145,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $productData['name'],
                 'stock' => $productData['stock'],
                 'reorder_point' => $productData['reorder_point'],
+                'max_stock_capacity' => $productData['max_stock_capacity'] ?? null,
                 'unit_price' => $productData['unit_price'],
                 'status' => 'Active',
             ]);

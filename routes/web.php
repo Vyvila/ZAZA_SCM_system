@@ -31,6 +31,13 @@ Route::middleware(['auth'])->group(function () {
             'lowStockProducts' => $canViewInventory
                 ? Product::whereColumn('stock', '<=', 'reorder_point')->orderBy('stock')->limit(5)->get()
                 : collect(),
+            'overstockProducts' => $canViewInventory
+                ? Product::whereNotNull('max_stock_capacity')
+                    ->whereColumn('stock', '>', 'max_stock_capacity')
+                    ->orderBy('stock', 'desc')
+                    ->limit(5)
+                    ->get()
+                : collect(),
         ]);
     })->name('dashboard');
 

@@ -35,13 +35,28 @@
                     @endif
                 </ul>
 
-                @if($lowStockProducts->isNotEmpty())
+                @if($lowStockProducts->isNotEmpty() || $overstockProducts->isNotEmpty())
                     <hr>
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0">Low Stock Alert</h6>
-                        <a href="{{ route('inventory.index') }}">View inventory</a>
+                    <div class="row g-3">
+                        @if($lowStockProducts->isNotEmpty())
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">Low Stock Alert</h6>
+                                    <a href="{{ route('inventory.index') }}">View inventory</a>
+                                </div>
+                                <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Product</th><th>Current Stock</th><th>Reorder Point</th></tr></thead><tbody>@foreach($lowStockProducts as $product)<tr class="table-warning"><td>{{ $product->name }}</td><td><span class="badge text-bg-danger">{{ $product->stock }}</span></td><td>{{ $product->reorder_point }}</td></tr>@endforeach</tbody></table></div>
+                            </div>
+                        @endif
+                        @if($overstockProducts->isNotEmpty())
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">Overstock Alert</h6>
+                                    <a href="{{ route('inventory.index') }}">View inventory</a>
+                                </div>
+                                <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Product</th><th>Current Stock</th><th>Max Capacity</th></tr></thead><tbody>@foreach($overstockProducts as $product)<tr class="table-warning"><td>{{ $product->name }}</td><td><span class="badge text-bg-warning">{{ $product->stock }}</span></td><td>{{ $product->max_stock_capacity }}</td></tr>@endforeach</tbody></table></div>
+                            </div>
+                        @endif
                     </div>
-                    <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Product</th><th>Current Stock</th><th>Reorder Point</th></tr></thead><tbody>@foreach($lowStockProducts as $product)<tr class="table-warning"><td>{{ $product->name }}</td><td><span class="badge text-bg-danger">{{ $product->stock }}</span></td><td>{{ $product->reorder_point }}</td></tr>@endforeach</tbody></table></div>
                 @endif
             </div>
         </div>

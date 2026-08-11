@@ -42,21 +42,23 @@
 <div class="card-clean overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th class="ps-3">Product</th><th>Category</th><th>Default Supplier</th><th>Current Stock</th><th>Reorder Point</th><th>Unit Price</th><th>Status</th></tr></thead>
+            <thead class="table-light"><tr><th class="ps-3">Product</th><th>Category</th><th>Default Supplier</th><th>Current Stock</th><th>Max Capacity</th><th>Reorder Point</th><th>Unit Price</th><th>Status</th></tr></thead>
             <tbody>
                 @forelse($products as $product)
                     @php($isLowStock = $product->stock <= $product->reorder_point)
-                    <tr class="{{ $isLowStock ? 'table-warning' : '' }}">
+                    @php($isOverstock = $product->max_stock_capacity !== null && $product->stock > $product->max_stock_capacity)
+                    <tr class="{{ $isLowStock || $isOverstock ? 'table-warning' : '' }}">
                         <td class="ps-3 fw-semibold">{{ $product->name }}</td>
                         <td>{{ $product->category->category_name ?? '—' }}</td>
                         <td>{{ $product->supplier->company_name ?? '—' }}</td>
-                        <td><span class="badge {{ $isLowStock ? 'text-bg-danger' : 'text-bg-success' }}">{{ $product->stock }}</span>@if($isLowStock) <span class="small text-danger ms-1">Low stock</span>@endif</td>
+                        <td><span class="badge {{ $isOverstock ? 'text-bg-warning' : ($isLowStock ? 'text-bg-danger' : 'text-bg-success') }}">{{ $product->stock }}</span>@if($isOverstock) <span class="small text-warning ms-1">Overstock</span>@elseif($isLowStock) <span class="small text-danger ms-1">Low stock</span>@endif</td>
+                        <td>{{ $product->max_stock_capacity ?? '—' }}</td>
                         <td>{{ $product->reorder_point }}</td>
                         <td>{{ number_format((float) $product->unit_price, 2) }}</td>
                         <td><span class="badge {{ $product->status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $product->status }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center text-muted py-4">No products found.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">No products found.</td></tr>
                 @endforelse
             </tbody>
         </table>

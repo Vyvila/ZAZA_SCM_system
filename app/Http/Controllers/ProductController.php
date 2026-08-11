@@ -63,6 +63,7 @@ class ProductController extends Controller
             'supplier_id' => ['required', 'integer', 'exists:suppliers,supplier_id'],
             'stock' => ['required', 'integer', 'min:0'],
             'reorder_point' => ['required', 'integer', 'min:0'],
+            'max_stock_capacity' => ['nullable', 'integer', 'min:0'],
             'unit_price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', 'in:Active,Inactive'],
         ]);

@@ -14,6 +14,7 @@ class Product extends Model
         'name',
         'stock',
         'reorder_point',
+        'max_stock_capacity',
         'unit_price',
         'status',
     ];

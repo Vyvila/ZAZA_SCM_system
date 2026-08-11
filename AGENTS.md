@@ -151,6 +151,7 @@ Do not use shorthand variants like "Procurement", "Finance", "Warehouse Manager"
 - **BR06** — Inventory (`products.stock`) automatically increases when `goods_receipt_items` are recorded.
 - **BR07** — Inventory automatically decreases when `shipment_items` are recorded.
 - **BR08** — System automatically shows a Low Stock Alert when `stock <= reorder_point`.
+- **BR10** — System automatically shows an Overstock Alert when `stock > max_stock_capacity` for products with a defined `max_stock_capacity`.
 - **BR09** — v1.0 does not send real emails. Rejections/notifications are surfaced only via status changes + in-app UI messages. Email is a Future Improvement, out of scope now.
 
 ## 6. Status Flow Summary

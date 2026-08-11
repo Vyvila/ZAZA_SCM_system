@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
@@ -80,6 +81,28 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
     Route::patch('/purchase-requests/{purchaseRequest}/status', [PurchaseRequestController::class, 'updateStatus'])
         ->name('purchase-requests.status.update')
+        ->middleware('role:Admin,Procurement & Finance Officer');
+
+    Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])
+        ->name('purchase-orders.index')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::get('/purchase-orders/create/{purchaseRequest}', [PurchaseOrderController::class, 'create'])
+        ->name('purchase-orders.create')
+        ->middleware('role:Admin,Procurement & Finance Officer');
+    Route::post('/purchase-orders/{purchaseRequest}', [PurchaseOrderController::class, 'store'])
+        ->name('purchase-orders.store')
+        ->middleware('role:Admin,Procurement & Finance Officer');
+    Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])
+        ->name('purchase-orders.show')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::post('/purchase-orders/{purchaseOrder}/submit', [PurchaseOrderController::class, 'submitForApproval'])
+        ->name('purchase-orders.submit')
+        ->middleware('role:Admin,Procurement & Finance Officer');
+    Route::post('/purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])
+        ->name('purchase-orders.approve')
+        ->middleware('role:Admin,Procurement & Finance Officer');
+    Route::post('/purchase-orders/{purchaseOrder}/reject', [PurchaseOrderController::class, 'reject'])
+        ->name('purchase-orders.reject')
         ->middleware('role:Admin,Procurement & Finance Officer');
 
     // Test routes for CheckRole middleware

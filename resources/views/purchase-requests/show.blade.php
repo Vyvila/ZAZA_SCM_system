@@ -27,4 +27,12 @@
 @if($purchaseRequest->status === 'Pending' && in_array($role, ['Admin', 'Procurement & Finance Officer']))
     <div class="card-clean p-3 mt-3"><div class="fw-semibold mb-2">Review request</div><div class="d-flex gap-2"><form method="POST" action="{{ route('purchase-requests.status.update', $purchaseRequest) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="Reviewed"><button class="btn btn-primary" type="submit">Mark as Reviewed</button></form><form method="POST" action="{{ route('purchase-requests.status.update', $purchaseRequest) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="Cancelled"><button class="btn btn-outline-danger" type="submit">Cancel Request</button></form></div></div>
 @endif
+
+@if($purchaseRequest->status === 'Reviewed' && in_array($role, ['Admin', 'Procurement & Finance Officer']) && !$purchaseRequest->purchaseOrder)
+    <div class="card-clean p-3 mt-3"><div class="fw-semibold mb-2">Purchase order</div><a href="{{ route('purchase-orders.create', $purchaseRequest) }}" class="btn btn-zaza">Convert to Purchase Order</a></div>
+@endif
+
+@if($purchaseRequest->purchaseOrder)
+    <div class="card-clean p-3 mt-3"><div class="fw-semibold mb-2">Purchase order</div><a href="{{ route('purchase-orders.show', $purchaseRequest->purchaseOrder) }}" class="btn btn-outline-secondary">View Linked PO</a></div>
+@endif
 @endsection

@@ -30,4 +30,9 @@ class PurchaseRequest extends Model
     {
         return $this->hasMany(PurchaseRequestItem::class, 'request_id', 'request_id');
     }
+
+    public function purchaseOrder()
+    {
+        return $this->hasOne(PurchaseOrder::class, 'request_id', 'request_id');
+    }
 }

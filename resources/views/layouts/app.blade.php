@@ -39,6 +39,9 @@
                 @if(in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']))
                     <div class="grp-label">Purchasing</div>
                     <a href="{{ route('purchase-requests.index') }}" class="{{ request()->routeIs('purchase-requests.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-plus"></i></span><span>Purchase Requests</span></a>
+                    @if(in_array($role, ['Admin', 'Procurement & Finance Officer']))
+                        <a href="{{ route('purchase-orders.index') }}" class="{{ request()->routeIs('purchase-orders.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span>Purchase Orders (PO)</span></a>
+                    @endif
                 @endif
             </nav>
             <div class="foot">v1.0 · ZAZA Retail</div>

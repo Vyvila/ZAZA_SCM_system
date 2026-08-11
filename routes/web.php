@@ -1,11 +1,15 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\GoodsReceiptController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\CategoryController;
 use App\Models\Product;
@@ -20,7 +24,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', function () {
-        $role = auth()->user()->role->role_name ?? null;
+        $role = Auth::user()?->role?->role_name ?? null;
         $canViewInventory = in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']);
 
         return view('dashboard', [
@@ -85,7 +89,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])
         ->name('purchase-orders.index')
-        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer,Supplier');
     Route::get('/purchase-orders/create/{purchaseRequest}', [PurchaseOrderController::class, 'create'])
         ->name('purchase-orders.create')
         ->middleware('role:Admin,Procurement & Finance Officer');
@@ -94,7 +98,7 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('role:Admin,Procurement & Finance Officer');
     Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])
         ->name('purchase-orders.show')
-        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer,Supplier');
     Route::post('/purchase-orders/{purchaseOrder}/submit', [PurchaseOrderController::class, 'submitForApproval'])
         ->name('purchase-orders.submit')
         ->middleware('role:Admin,Procurement & Finance Officer');
@@ -104,6 +108,44 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/purchase-orders/{purchaseOrder}/reject', [PurchaseOrderController::class, 'reject'])
         ->name('purchase-orders.reject')
         ->middleware('role:Admin,Procurement & Finance Officer');
+    Route::post('/purchase-orders/{purchaseOrder}/send', [PurchaseOrderController::class, 'sendToSupplier'])
+        ->name('purchase-orders.send')
+        ->middleware('role:Admin,Procurement & Finance Officer');
+    Route::post('/purchase-orders/{purchaseOrder}/confirm', [PurchaseOrderController::class, 'confirmBySupplier'])
+        ->name('purchase-orders.confirm')
+        ->middleware('role:Supplier');
+    Route::post('/purchase-orders/{purchaseOrder}/reject-by-supplier', [PurchaseOrderController::class, 'rejectBySupplier'])
+        ->name('purchase-orders.reject.supplier')
+        ->middleware('role:Supplier');
+
+    Route::get('/goods-receipts', [GoodsReceiptController::class, 'index'])
+        ->name('goods-receipts.index')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::get('/goods-receipts/create/{purchaseOrder}', [GoodsReceiptController::class, 'create'])
+        ->name('goods-receipts.create')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+    Route::post('/goods-receipts/{purchaseOrder}', [GoodsReceiptController::class, 'store'])
+        ->name('goods-receipts.store')
+        ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');
+
+    Route::get('/shipments', [ShipmentController::class, 'index'])
+        ->name('shipments.index')
+        ->middleware('role:Admin,Warehouse Staff');
+    Route::get('/shipments/create', [ShipmentController::class, 'create'])
+        ->name('shipments.create')
+        ->middleware('role:Admin,Warehouse Staff');
+    Route::post('/shipments', [ShipmentController::class, 'store'])
+        ->name('shipments.store')
+        ->middleware('role:Admin,Warehouse Staff');
+
+    Route::middleware('role:Admin,Procurement & Finance Officer')->group(function () {
+        Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+        Route::get('/budgets/create', [BudgetController::class, 'create'])->name('budgets.create');
+        Route::post('/budgets', [BudgetController::class, 'store'])->name('budgets.store');
+        Route::get('/budgets/{budget}/edit', [BudgetController::class, 'edit'])->name('budgets.edit');
+        Route::put('/budgets/{budget}', [BudgetController::class, 'update'])->name('budgets.update');
+        Route::delete('/budgets/{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+    });
 
     // Test routes for CheckRole middleware
     Route::get('/admin/test', function () {

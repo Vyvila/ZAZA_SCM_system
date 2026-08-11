@@ -41,7 +41,14 @@
                     <a href="{{ route('purchase-requests.index') }}" class="{{ request()->routeIs('purchase-requests.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-plus"></i></span><span>Purchase Requests</span></a>
                     @if(in_array($role, ['Admin', 'Procurement & Finance Officer']))
                         <a href="{{ route('purchase-orders.index') }}" class="{{ request()->routeIs('purchase-orders.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span>Purchase Orders (PO)</span></a>
+                        <a href="{{ route('budgets.index') }}" class="{{ request()->routeIs('budgets.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-wallet2"></i></span><span>Budgets</span></a>
                     @endif
+                @endif
+
+                @if(in_array($role, ['Admin', 'Warehouse Staff']))
+                    <div class="grp-label">Warehouse</div>
+                    <a href="{{ route('goods-receipts.index') }}" class="{{ request()->routeIs('goods-receipts.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-box-arrow-in-down"></i></span><span>Goods Receipts</span></a>
+                    <a href="{{ route('shipments.index') }}" class="{{ request()->routeIs('shipments.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span>Shipments</span></a>
                 @endif
             </nav>
             <div class="foot">v1.0 · ZAZA Retail</div>

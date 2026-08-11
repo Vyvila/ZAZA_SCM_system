@@ -30,7 +30,19 @@
                         <div class="col-md-6"><strong>Reorder Point:</strong> {{ $product->reorder_point }}</div>
                         <div class="col-md-6"><strong>Max Stock Capacity:</strong> {{ $product->max_stock_capacity ?? '—' }}</div>
                         <div class="col-md-6"><strong>Unit Price:</strong> {{ number_format((float) $product->unit_price, 2) }}</div>
+                    <div class="col-md-6"><strong>Barcode:</strong> {{ $product->barcode ?? '—' }}</div>
                     </div>
+                    @if($product->barcode)
+                        <div class="row g-3 mt-3">
+                            <div class="col-12">
+                                <div class="border rounded p-3 text-center">
+                                    <div class="text-muted small mb-2">QR Code</div>
+                                    <div id="product-qr"></div>
+                                    <div class="mt-2 text-break">{{ $product->barcode }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                     <div class="mt-4">
                         <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">Back to Products</a>
                         @if((Auth::user()->role->role_name ?? '') === 'Admin')
@@ -43,3 +55,23 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const target = document.getElementById('product-qr');
+        if (!target) {
+            return;
+        }
+        const barcode = '{{ $product->barcode }}';
+        if (!barcode) {
+            return;
+        }
+        new QRCode(target, {
+            text: barcode,
+            width: 200,
+            height: 200,
+        });
+    });
+</script>
+@endpush

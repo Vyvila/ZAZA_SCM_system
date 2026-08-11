@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -82,6 +83,8 @@ class ProductController extends Controller
 
     private function validated(Request $request): array
     {
+        $productId = $request->route('product')?->product_id;
+
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', 'exists:categories,category_id'],
@@ -92,6 +95,12 @@ class ProductController extends Controller
             'image' => ['nullable', 'image', 'max:2048'],
             'unit_price' => ['required', 'numeric', 'min:0'],
             'status' => ['required', 'in:Active,Inactive'],
+            'barcode' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('products', 'barcode')->ignore($productId, 'product_id'),
+            ],
         ]);
     }
 }

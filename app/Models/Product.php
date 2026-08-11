@@ -19,6 +19,7 @@ class Product extends Model
         'image_path',
         'unit_price',
         'status',
+        'barcode',
     ];
 
     public function category()

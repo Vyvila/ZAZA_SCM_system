@@ -22,6 +22,14 @@
     <form method="POST" action="{{ route('shipments.store') }}">
         @csrf
 
+        <div class="mb-3">
+            <button type="button" class="btn btn-outline-primary" id="start-shipment-scan">Scan Barcode</button>
+            <div id="shipment-scan-feedback" class="mt-2"></div>
+            <div id="shipment-scan-area" class="mt-3" style="display:none;">
+                <div id="shipment-qr-reader" style="width:100%;"></div>
+                <button type="button" class="btn btn-outline-danger mt-2" id="stop-shipment-scan">Stop Scan</button>
+            </div>
+        </div>
         <label class="form-label-zaza">Products to ship</label>
         <table class="table table-hover align-middle mb-3">
             <thead class="table-light">
@@ -33,7 +41,7 @@
             </thead>
             <tbody>
                 @foreach($products as $product)
-                    <tr>
+                    <tr data-product-id="{{ $product->product_id }}" data-barcode="{{ $product->barcode ?? '' }}">
                         <td class="ps-3 fw-semibold">{{ $product->name }}</td>
                         <td>{{ $product->stock }}</td>
                         <td>
@@ -61,3 +69,17 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        window.ZazaBarcodeHelpers.startScanner(
+            'start-shipment-scan',
+            'shipment-qr-reader',
+            'shipment-scan-feedback',
+            'shipment-scan-area',
+            'stop-shipment-scan'
+        );
+    });
+</script>
+@endpush

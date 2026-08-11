@@ -126,16 +126,16 @@ class DatabaseSeeder extends Seeder
         }
 
         $productsData = [
-            ['name' => 'Classic T-Shirt', 'category' => 0, 'supplier' => 0, 'stock' => 40, 'reorder_point' => 5, 'max_stock_capacity' => 30, 'unit_price' => 180000],
-            ['name' => 'Denim Jeans', 'category' => 0, 'supplier' => 1, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 320000],
-            ['name' => 'Running Shoes', 'category' => 1, 'supplier' => 0, 'stock' => 25, 'reorder_point' => 4, 'max_stock_capacity' => 20, 'unit_price' => 650000],
-            ['name' => 'Leather Belt', 'category' => 2, 'supplier' => 2, 'stock' => 2, 'reorder_point' => 3, 'unit_price' => 220000],
-            ['name' => 'Canvas Backpack', 'category' => 2, 'supplier' => 1, 'stock' => 30, 'reorder_point' => 4, 'max_stock_capacity' => 35, 'unit_price' => 410000],
-            ['name' => 'Scented Candle', 'category' => 3, 'supplier' => 2, 'stock' => 12, 'reorder_point' => 4, 'unit_price' => 150000],
-            ['name' => 'Ceramic Mug', 'category' => 3, 'supplier' => 0, 'stock' => 20, 'reorder_point' => 6, 'unit_price' => 120000],
-            ['name' => 'Wool Scarf', 'category' => 2, 'supplier' => 1, 'stock' => 1, 'reorder_point' => 3, 'unit_price' => 240000],
-            ['name' => 'Zip Hoodie', 'category' => 0, 'supplier' => 2, 'stock' => 22, 'reorder_point' => 4, 'unit_price' => 390000],
-            ['name' => 'Office Tote', 'category' => 3, 'supplier' => 0, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 280000],
+            ['name' => 'Classic T-Shirt', 'category' => 0, 'supplier' => 0, 'stock' => 40, 'reorder_point' => 5, 'max_stock_capacity' => 30, 'unit_price' => 180000, 'barcode' => 'ZAZA-CT-0001'],
+            ['name' => 'Denim Jeans', 'category' => 0, 'supplier' => 1, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 320000, 'barcode' => 'ZAZA-DJ-0002'],
+            ['name' => 'Running Shoes', 'category' => 1, 'supplier' => 0, 'stock' => 25, 'reorder_point' => 4, 'max_stock_capacity' => 20, 'unit_price' => 650000, 'barcode' => 'ZAZA-RS-0003'],
+            ['name' => 'Leather Belt', 'category' => 2, 'supplier' => 2, 'stock' => 2, 'reorder_point' => 3, 'unit_price' => 220000, 'barcode' => 'ZAZA-LB-0004'],
+            ['name' => 'Canvas Backpack', 'category' => 2, 'supplier' => 1, 'stock' => 30, 'reorder_point' => 4, 'max_stock_capacity' => 35, 'unit_price' => 410000, 'barcode' => 'ZAZA-CB-0005'],
+            ['name' => 'Scented Candle', 'category' => 3, 'supplier' => 2, 'stock' => 12, 'reorder_point' => 4, 'unit_price' => 150000, 'barcode' => 'ZAZA-SC-0006'],
+            ['name' => 'Ceramic Mug', 'category' => 3, 'supplier' => 0, 'stock' => 20, 'reorder_point' => 6, 'unit_price' => 120000, 'barcode' => 'ZAZA-CM-0007'],
+            ['name' => 'Wool Scarf', 'category' => 2, 'supplier' => 1, 'stock' => 1, 'reorder_point' => 3, 'unit_price' => 240000, 'barcode' => 'ZAZA-WS-0008'],
+            ['name' => 'Zip Hoodie', 'category' => 0, 'supplier' => 2, 'stock' => 22, 'reorder_point' => 4, 'unit_price' => 390000, 'barcode' => 'ZAZA-ZH-0009'],
+            ['name' => 'Office Tote', 'category' => 3, 'supplier' => 0, 'stock' => 18, 'reorder_point' => 5, 'unit_price' => 280000, 'barcode' => 'ZAZA-OT-0010'],
         ];
 
         foreach ($productsData as $productData) {

@@ -7,6 +7,106 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+    <style>
+        .barcode-match {
+            background-color: rgba(13, 110, 253, 0.08);
+            border-left: 4px solid #0d6efd;
+        }
+        .qr-feedback-error {
+            color: #842029;
+        }
+        .qr-feedback-success {
+            color: #0f5132;
+        }
+    </style>
+    <script>
+        window.ZazaBarcodeHelpers = {
+            generateBarcodeValue(productId) {
+                const prefix = 'ZAZA';
+                const idPart = productId ? productId : 'NEW';
+                return `${prefix}-${idPart}-${Date.now()}`;
+            },
+
+            startScanner(scanButtonId, readerId, feedbackId, scanAreaId, stopButtonId) {
+                const scanButton = document.getElementById(scanButtonId);
+                const feedback = document.getElementById(feedbackId);
+                const scanArea = document.getElementById(scanAreaId);
+                const stopButton = document.getElementById(stopButtonId);
+                if (!scanButton || !feedback || !scanArea || !stopButton) {
+                    return;
+                }
+
+                let html5QrcodeScanner = null;
+                let isRunning = false;
+
+                const stopScan = () => {
+                    if (!isRunning || !html5QrcodeScanner) {
+                        scanArea.style.display = 'none';
+                        return;
+                    }
+                    html5QrcodeScanner.stop().then(() => {
+                        html5QrcodeScanner.clear().catch(() => {});
+                        scanArea.style.display = 'none';
+                        isRunning = false;
+                    }).catch(() => {
+                        scanArea.style.display = 'none';
+                        isRunning = false;
+                    });
+                };
+
+                const handleResult = (decodedText) => {
+                    const normalized = decodedText.trim();
+                    const rows = Array.from(document.querySelectorAll('tr[data-barcode]'));
+                    const match = rows.find((row) => row.dataset.barcode && row.dataset.barcode.trim() === normalized);
+                    document.querySelectorAll('tr.barcode-match').forEach((row) => row.classList.remove('barcode-match'));
+
+                    if (!match) {
+                        feedback.innerHTML = `<span class="qr-feedback-error">Barcode <strong>${normalized}</strong> not found in current items.</span>`;
+                        return;
+                    }
+
+                    match.classList.add('barcode-match');
+                    const quantityInput = match.querySelector('input[type="number"]');
+                    if (quantityInput) {
+                        quantityInput.focus();
+                    }
+                    feedback.innerHTML = `<span class="qr-feedback-success">Found matching product: <strong>${match.querySelector('td:first-child')?.textContent || 'Matched item'}</strong>.</span>`;
+                    stopScan();
+                };
+
+                scanButton.addEventListener('click', () => {
+                    if (isRunning) {
+                        return;
+                    }
+
+                    if (typeof Html5Qrcode === 'undefined') {
+                        feedback.innerHTML = '<span class="qr-feedback-error">Scanner library failed to load.</span>';
+                        return;
+                    }
+
+                    scanArea.style.display = 'block';
+                    feedback.innerHTML = '<span>Point your camera at a barcode to identify the product row.</span>';
+                    html5QrcodeScanner = new Html5Qrcode(readerId);
+                    isRunning = true;
+
+                    html5QrcodeScanner.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: 250 },
+                        (decodedText) => {
+                            handleResult(decodedText);
+                        },
+                        () => {}
+                    ).catch((error) => {
+                        feedback.innerHTML = `<span class="qr-feedback-error">Could not start camera: ${error}</span>`;
+                        scanArea.style.display = 'none';
+                        isRunning = false;
+                    });
+                });
+
+                stopButton.addEventListener('click', stopScan);
+            },
+        };
+    </script>
 </head>
 <body>
 @auth
@@ -84,5 +184,8 @@
 @else
     @yield('content')
 @endauth
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-jr9n2UtYWSz1GYdQ2kTvz48hMKQ2V0qwc4s65a/ZdZ1s80KwhIDUq3Hz96cz8ipg2xS3GtgQtaXHFTG4zA3Q1Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.10/minified/html5-qrcode.min.js"></script>
+    @stack('scripts')
 </body>
 </html>

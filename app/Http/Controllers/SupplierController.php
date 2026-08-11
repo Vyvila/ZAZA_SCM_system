@@ -7,6 +7,7 @@ use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class SupplierController extends Controller
@@ -34,7 +35,7 @@ class SupplierController extends Controller
                 'role_id' => $supplierRole->role_id,
                 'name' => $validated['company_name'],
                 'email' => $validated['email'],
-                'password' => $temporaryPassword,
+                'password' => Hash::make($temporaryPassword),
                 'status' => 'Active',
             ]);
 

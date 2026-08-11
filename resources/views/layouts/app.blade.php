@@ -31,28 +31,14 @@
                     <div class="grp-label">Catalog</div>
                     <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') || request()->routeIs('inventory.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-box-seam"></i></span><span>Products</span></a>
                     @if($role === 'Admin')
-                        <a href="#"><span class="ic"><i class="bi bi-tags"></i></span><span>Product Categories</span></a>
+                        <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-tags"></i></span><span>Product Categories</span></a>
                     @endif
                     <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-truck"></i></span><span>Suppliers</span></a>
                 @endif
 
-                @if(in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer', 'Supplier']))
+                @if(in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']))
                     <div class="grp-label">Purchasing</div>
-                    @if(in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']))
-                        <a href="{{ route('purchase-requests.index') }}" class="{{ request()->routeIs('purchase-requests.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-plus"></i></span><span>Purchase Requests</span></a>
-                    @endif
-                    @if(in_array($role, ['Admin', 'Procurement & Finance Officer', 'Supplier']))
-                        <a href="#"><span class="ic"><i class="bi bi-file-earmark-text"></i></span><span>Purchase Orders (PO)</span></a>
-                    @endif
-                    @if(in_array($role, ['Admin', 'Procurement & Finance Officer']))
-                        <a href="#"><span class="ic"><i class="bi bi-wallet2"></i></span><span>Budgets</span></a>
-                    @endif
-                @endif
-
-                @if(in_array($role, ['Admin', 'Warehouse Staff']))
-                    <div class="grp-label">Warehouse</div>
-                    <a href="#"><span class="ic"><i class="bi bi-box-arrow-in-down"></i></span><span>Goods Receipts</span></a>
-                    <a href="#"><span class="ic"><i class="bi bi-box-arrow-up-right"></i></span><span>Shipments / Transfers</span></a>
+                    <a href="{{ route('purchase-requests.index') }}" class="{{ request()->routeIs('purchase-requests.*') ? 'active' : '' }}"><span class="ic"><i class="bi bi-file-earmark-plus"></i></span><span>Purchase Requests</span></a>
                 @endif
             </nav>
             <div class="foot">v1.0 · ZAZA Retail</div>

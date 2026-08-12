@@ -35,4 +35,11 @@ class PurchaseRequest extends Model
     {
         return $this->hasOne(PurchaseOrder::class, 'request_id', 'request_id');
     }
+
+    public function auditLogs()
+    {
+        return $this->hasMany(AuditLog::class, 'entity_id', 'request_id')
+            ->where('entity_type', 'PurchaseRequest')
+            ->orderByDesc('created_at');
+    }
 }

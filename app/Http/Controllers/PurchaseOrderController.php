@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Budget;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -72,6 +73,15 @@ class PurchaseOrderController extends Controller
                 'status' => 'Draft',
             ]);
 
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'PO Created',
+                'entity_type' => 'PurchaseOrder',
+                'entity_id' => $purchaseOrder->po_id,
+                'old_status' => null,
+                'new_status' => 'Draft',
+            ]);
+
             foreach ($purchaseRequest->items as $item) {
                 $purchaseOrder->items()->create([
                     'product_id' => $item->product_id,
@@ -81,6 +91,14 @@ class PurchaseOrderController extends Controller
             }
 
             $purchaseRequest->update(['status' => 'Converted']);
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'PR Converted',
+                'entity_type' => 'PurchaseRequest',
+                'entity_id' => $purchaseRequest->request_id,
+                'old_status' => 'Reviewed',
+                'new_status' => 'Converted',
+            ]);
         });
 
         return redirect()->route('purchase-orders.index')->with('success', 'Purchase order created successfully.');
@@ -88,9 +106,21 @@ class PurchaseOrderController extends Controller
 
     public function show(PurchaseOrder $purchaseOrder)
     {
-        $purchaseOrder->load(['purchaseRequest.requester', 'approver', 'items.product']);
+        $purchaseOrder->load(['purchaseRequest.requester', 'approver', 'items.product', 'auditLogs.user']);
 
         return view('purchase-orders.show', compact('purchaseOrder'));
+    }
+
+    private function logAudit(string $action, string $entityType, int $entityId, ?string $oldStatus, ?string $newStatus): void
+    {
+        AuditLog::create([
+            'user_id' => Auth::id(),
+            'action' => $action,
+            'entity_type' => $entityType,
+            'entity_id' => $entityId,
+            'old_status' => $oldStatus,
+            'new_status' => $newStatus,
+        ]);
     }
 
     public function submitForApproval(PurchaseOrder $purchaseOrder)
@@ -112,6 +142,12 @@ class PurchaseOrderController extends Controller
         }
 
         $purchaseOrder->update(['status' => 'PendingApproval']);
+        $this->logAudit('PO Submitted for Approval', 'PurchaseOrder', $purchaseOrder->po_id, 'Draft', 'PendingApproval');
+
+        $officers = \App\Models\User::whereHas('role', function($q) {
+            $q->where('role_name', 'Procurement & Finance Officer');
+        })->get();
+        \Illuminate\Support\Facades\Notification::send($officers, new \App\Notifications\PurchaseOrderPendingApproval($purchaseOrder));
 
         return back()->with('success', 'Purchase order submitted for approval.');
     }
@@ -141,7 +177,13 @@ class PurchaseOrderController extends Controller
                 'status' => 'Approved',
                 'approved_by' => Auth::id(),
             ]);
+            $this->logAudit('PO Approved', 'PurchaseOrder', $purchaseOrder->po_id, 'PendingApproval', 'Approved');
         });
+
+        $purchaseOrder->load('purchaseRequest.requester');
+        if ($purchaseOrder->purchaseRequest && $purchaseOrder->purchaseRequest->requester) {
+            $purchaseOrder->purchaseRequest->requester->notify(new \App\Notifications\PurchaseOrderApproved($purchaseOrder));
+        }
 
         return back()->with('success', 'Purchase order approved.');
     }
@@ -156,6 +198,12 @@ class PurchaseOrderController extends Controller
             'status' => 'Rejected',
             'approved_by' => Auth::id(),
         ]);
+        $this->logAudit('PO Rejected', 'PurchaseOrder', $purchaseOrder->po_id, 'PendingApproval', 'Rejected');
+
+        $purchaseOrder->load('purchaseRequest.requester');
+        if ($purchaseOrder->purchaseRequest && $purchaseOrder->purchaseRequest->requester) {
+            $purchaseOrder->purchaseRequest->requester->notify(new \App\Notifications\PurchaseOrderRejected($purchaseOrder));
+        }
 
         return back()->with('success', 'Purchase order rejected.');
     }
@@ -167,6 +215,13 @@ class PurchaseOrderController extends Controller
         }
 
         $purchaseOrder->update(['status' => 'Sent']);
+        $this->logAudit('PO Sent', 'PurchaseOrder', $purchaseOrder->po_id, 'Approved', 'Sent');
+
+        $purchaseOrder->load('items.product.supplier.user');
+        $supplierUser = $purchaseOrder->items->first()?->product?->supplier?->user;
+        if ($supplierUser) {
+            $supplierUser->notify(new \App\Notifications\PurchaseOrderSent($purchaseOrder));
+        }
 
         return back()->with('success', 'Purchase order sent to supplier.');
     }
@@ -178,6 +233,12 @@ class PurchaseOrderController extends Controller
         }
 
         $purchaseOrder->update(['status' => 'Confirmed']);
+        $this->logAudit('PO Confirmed by Supplier', 'PurchaseOrder', $purchaseOrder->po_id, 'Sent', 'Confirmed');
+
+        $users = \App\Models\User::whereHas('role', function($q) {
+            $q->whereIn('role_name', ['Procurement & Finance Officer', 'Warehouse Staff']);
+        })->get();
+        \Illuminate\Support\Facades\Notification::send($users, new \App\Notifications\PurchaseOrderSupplierConfirmed($purchaseOrder));
 
         return back()->with('success', 'Purchase order confirmed by supplier.');
     }
@@ -189,6 +250,12 @@ class PurchaseOrderController extends Controller
         }
 
         $purchaseOrder->update(['status' => 'RejectedBySupplier']);
+        $this->logAudit('PO Rejected by Supplier', 'PurchaseOrder', $purchaseOrder->po_id, 'Sent', 'RejectedBySupplier');
+
+        $users = \App\Models\User::whereHas('role', function($q) {
+            $q->whereIn('role_name', ['Procurement & Finance Officer', 'Warehouse Staff']);
+        })->get();
+        \Illuminate\Support\Facades\Notification::send($users, new \App\Notifications\PurchaseOrderSupplierRejected($purchaseOrder));
 
         return back()->with('success', 'Purchase order rejected by supplier.');
     }

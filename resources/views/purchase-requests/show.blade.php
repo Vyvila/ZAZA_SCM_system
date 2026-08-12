@@ -35,4 +35,28 @@
 @if($purchaseRequest->purchaseOrder)
     <div class="card-clean p-3 mt-3"><div class="fw-semibold mb-2">Purchase order</div><a href="{{ route('purchase-orders.show', $purchaseRequest->purchaseOrder) }}" class="btn btn-outline-secondary">View Linked PO</a></div>
 @endif
+
+<div class="card-clean p-3 mt-3">
+    <div class="fw-semibold mb-3">History</div>
+    @if($purchaseRequest->auditLogs->isEmpty())
+        <div class="text-muted">No history available.</div>
+    @else
+        <ul class="list-group list-group-flush">
+            @foreach($purchaseRequest->auditLogs as $log)
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-semibold">{{ $log->action }}</div>
+                        <div class="text-muted">By {{ $log->user->name ?? 'System' }}</div>
+                    </div>
+                    <div class="text-end text-muted small">
+                        {{ $log->created_at->format('d M Y H:i') }}
+                        @if($log->old_status || $log->new_status)
+                            <div>{{ $log->old_status ?? '—' }} → {{ $log->new_status ?? '—' }}</div>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</div>
 @endsection

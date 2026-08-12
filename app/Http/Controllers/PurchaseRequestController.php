@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Product;
 use App\Models\PurchaseRequest as PurchaseRequestModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseRequestController extends Controller
@@ -39,7 +41,8 @@ class PurchaseRequestController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        DB::transaction(function () use ($validated, $request) {
+        $purchaseRequest = null;
+        DB::transaction(function () use ($validated, $request, &$purchaseRequest) {
             $purchaseRequest = PurchaseRequestModel::create([
                 'requested_by' => $request->user()->user_id,
                 'request_date' => now(),
@@ -50,6 +53,12 @@ class PurchaseRequestController extends Controller
                 $purchaseRequest->items()->create($item);
             }
         });
+
+        // Dispatch Notification
+        $officers = \App\Models\User::whereHas('role', function($q) {
+            $q->where('role_name', 'Procurement & Finance Officer');
+        })->get();
+        \Illuminate\Support\Facades\Notification::send($officers, new \App\Notifications\PurchaseRequestCreated($purchaseRequest));
 
         return redirect()->route('purchase-requests.index')->with('success', 'Purchase request created successfully.');
     }
@@ -72,6 +81,15 @@ class PurchaseRequestController extends Controller
         }
 
         $purchaseRequest->update(['status' => $validated['status']]);
+
+        AuditLog::create([
+            'user_id' => Auth::id(),
+            'action' => $validated['status'] === 'Reviewed' ? 'PR Reviewed' : 'PR Cancelled',
+            'entity_type' => 'PurchaseRequest',
+            'entity_id' => $purchaseRequest->request_id,
+            'old_status' => 'Pending',
+            'new_status' => $validated['status'],
+        ]);
 
         return back()->with('success', 'Purchase request status updated.');
     }

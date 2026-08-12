@@ -167,7 +167,30 @@
                         <div class="breadcrumb-lite">@yield('breadcrumb')</div>
                     @endif
                 </div>
-                <div class="zaza-user">
+                <div class="zaza-user d-flex align-items-center">
+                    <div class="dropdown me-3">
+                        <a href="#" class="text-decoration-none position-relative text-dark" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-bell fs-5"></i>
+                            @if(Auth::user()->unreadNotifications->count() > 0)
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                    {{ Auth::user()->unreadNotifications->count() }}
+                                </span>
+                            @endif
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="notificationDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            @forelse(Auth::user()->notifications as $notification)
+                                <li>
+                                    <a class="dropdown-item d-flex flex-column {{ $notification->unread() ? 'bg-light fw-bold' : '' }}" href="{{ route('notifications.read', $notification->id) }}" style="white-space: normal;">
+                                        <span class="text-wrap" style="font-size: 0.85rem;">{{ $notification->data['message'] ?? 'New notification' }}</span>
+                                        <small class="text-muted" style="font-size: 0.75rem;">{{ $notification->created_at->diffForHumans() }}</small>
+                                    </a>
+                                </li>
+                            @empty
+                                <li><span class="dropdown-item text-muted text-center py-3">No notifications</span></li>
+                            @endforelse
+                        </ul>
+                    </div>
                     <span class="role-badge">{{ $role ?: 'No Role' }}</span>
                     <div class="avatar" title="{{ Auth::user()->name }}">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</div>
                     <form action="{{ route('logout') }}" method="POST">
@@ -186,6 +209,7 @@
 @endauth
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-jr9n2UtYWSz1GYdQ2kTvz48hMKQ2V0qwc4s65a/ZdZ1s80KwhIDUq3Hz96cz8ipg2xS3GtgQtaXHFTG4zA3Q1Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.10/minified/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
 </body>
 </html>

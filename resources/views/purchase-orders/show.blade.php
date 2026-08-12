@@ -54,4 +54,28 @@
 @if($purchaseOrder->status === 'Confirmed' && in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']))
     <div class="card-clean p-3 mt-3"><a class="btn btn-primary" href="{{ route('goods-receipts.create', $purchaseOrder) }}">Receive Goods</a></div>
 @endif
+
+<div class="card-clean p-3 mt-3">
+    <div class="fw-semibold mb-3">History</div>
+    @if($purchaseOrder->auditLogs->isEmpty())
+        <div class="text-muted">No history available.</div>
+    @else
+        <ul class="list-group list-group-flush">
+            @foreach($purchaseOrder->auditLogs as $log)
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-semibold">{{ $log->action }}</div>
+                        <div class="text-muted">By {{ $log->user->name ?? 'System' }}</div>
+                    </div>
+                    <div class="text-end text-muted small">
+                        {{ $log->created_at->format('d M Y H:i') }}
+                        @if($log->old_status || $log->new_status)
+                            <div>{{ $log->old_status ?? '—' }} → {{ $log->new_status ?? '—' }}</div>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</div>
 @endsection

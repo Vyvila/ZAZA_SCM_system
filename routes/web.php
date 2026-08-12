@@ -42,6 +42,8 @@ Route::middleware(['auth'])->group(function () {
         ]);
     })->name('dashboard');
 
+    Route::get('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
+
     Route::get('/inventory', [InventoryController::class, 'index'])
         ->name('inventory.index')
         ->middleware('role:Admin,Warehouse Staff,Procurement & Finance Officer');

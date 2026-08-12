@@ -56,13 +56,22 @@ class ShipmentController extends Controller
                 'status' => 'Pending',
             ]);
 
+            $warehouseAndAdmins = \App\Models\User::whereHas('role', function($q) {
+                $q->whereIn('role_name', ['Warehouse Staff', 'Admin']);
+            })->get();
+
             foreach ($validated['items'] as $item) {
                 $shipment->items()->create([
                     'product_id' => $item['product_id'],
                     'quantity' => $item['quantity'],
                 ]);
 
-                Product::where('product_id', $item['product_id'])->decrement('stock', $item['quantity']);
+                $product = $products->get($item['product_id']);
+                $product->decrement('stock', $item['quantity']);
+                $product->refresh();
+                if ($product->stock <= $product->reorder_point) {
+                    \Illuminate\Support\Facades\Notification::send($warehouseAndAdmins, new \App\Notifications\LowStockAlert($product));
+                }
             }
 
             $shipment->update(['status' => 'Completed']);

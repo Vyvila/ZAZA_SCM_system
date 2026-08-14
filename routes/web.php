@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BudgetController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\CategoryController;
 use App\Models\Product;
+use App\Models\ShipmentItem;
 
 Route::get('/', function () {
     return redirect('/dashboard');
@@ -27,6 +29,56 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', function () {
         $role = Auth::user()?->role?->role_name ?? null;
         $canViewInventory = in_array($role, ['Admin', 'Warehouse Staff', 'Procurement & Finance Officer']);
+        $canViewForecast  = in_array($role, ['Admin', 'Warehouse Staff']);
+
+        // ── Forecast Data (30-day shipment velocity per product) ──────────────
+        $forecastData = [];
+        if ($canViewForecast) {
+            // Sum quantities shipped (Completed shipments) in the last 30 days per product
+            $salesVelocity = ShipmentItem::select('product_id', DB::raw('SUM(quantity) as sold_30d'))
+                ->whereHas('shipment', fn ($q) => $q->where('status', 'Completed')
+                    ->where('created_at', '>=', now()->subDays(30)))
+                ->groupBy('product_id')
+                ->pluck('sold_30d', 'product_id');
+
+            $products = Product::with('category')
+                ->where('status', 'Active')
+                ->orderBy('name')
+                ->get();
+
+            foreach ($products as $product) {
+                $sold30d  = (int) ($salesVelocity[$product->product_id] ?? 0);
+                $dailyAvg = round($sold30d / 30, 1);
+                $daysLeft = ($dailyAvg > 0)
+                    ? (int) floor($product->stock / $dailyAvg)
+                    : null; // null = no movement, effectively infinite
+
+                // Suggestion logic
+                if ($product->stock <= $product->reorder_point) {
+                    $suggestion = 'Reorder Now';
+                } elseif ($daysLeft !== null && $daysLeft <= 14) {
+                    $suggestion = 'Reorder Soon';
+                } else {
+                    $suggestion = 'Sufficient';
+                }
+
+                $forecastData[] = [
+                    'name'          => $product->name,
+                    'category'      => $product->category?->category_name ?? 'N/A',
+                    'stock'         => (int) $product->stock,
+                    'reorder_point' => (int) $product->reorder_point,
+                    'sold_30d'      => $sold30d,
+                    'daily_avg'     => $dailyAvg,
+                    'days_left'     => $daysLeft,
+                    'suggestion'    => $suggestion,
+                    'urgent'        => $suggestion === 'Reorder Now',
+                    'warning'       => $suggestion === 'Reorder Soon',
+                ];
+            }
+
+            // Sort: Reorder Now → Reorder Soon → Sufficient
+            usort($forecastData, fn ($a, $b) => ($b['urgent'] <=> $a['urgent']) ?: ($b['warning'] <=> $a['warning']));
+        }
 
         return view('dashboard', [
             'lowStockProducts' => $canViewInventory
@@ -39,6 +91,8 @@ Route::middleware(['auth'])->group(function () {
                     ->limit(5)
                     ->get()
                 : collect(),
+            'forecastData'     => $forecastData,
+            'canViewForecast'  => $canViewForecast,
         ]);
     })->name('dashboard');
 

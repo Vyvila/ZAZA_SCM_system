@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Budget;
 use App\Models\Category;
+use App\Models\GoodsReceipt;
+use App\Models\GoodsReceiptItem;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
@@ -270,6 +272,11 @@ class DatabaseSeeder extends Seeder
             ['created_by' => $warehouseUser->user_id, 'status' => 'Completed', 'items' => [['product' => 'Classic T-Shirt', 'quantity' => 6], ['product' => 'Canvas Backpack', 'quantity' => 3]]],
             ['created_by' => $warehouseUsers->last()->user_id, 'status' => 'Pending', 'items' => [['product' => 'Running Shoes', 'quantity' => 2], ['product' => 'Office Tote', 'quantity' => 2]]],
             ['created_by' => $warehouseUser->user_id, 'status' => 'Rejected', 'items' => [['product' => 'Leather Belt', 'quantity' => 5], ['product' => 'Wool Scarf', 'quantity' => 5]]],
+            // Extra Shipments
+            ['created_by' => $warehouseUser->user_id, 'status' => 'Completed', 'items' => [['product' => 'Denim Jeans', 'quantity' => 4], ['product' => 'Ceramic Mug', 'quantity' => 5]]],
+            ['created_by' => $warehouseUsers->last()->user_id, 'status' => 'Completed', 'items' => [['product' => 'Classic T-Shirt', 'quantity' => 2], ['product' => 'Running Shoes', 'quantity' => 1]]],
+            ['created_by' => $warehouseUser->user_id, 'status' => 'Pending', 'items' => [['product' => 'Zip Hoodie', 'quantity' => 3], ['product' => 'Office Tote', 'quantity' => 2]]],
+            ['created_by' => $warehouseUsers->last()->user_id, 'status' => 'Rejected', 'items' => [['product' => 'Canvas Backpack', 'quantity' => 10]]],
         ];
 
         foreach ($shipmentsData as $shipmentData) {
@@ -283,6 +290,37 @@ class DatabaseSeeder extends Seeder
                     'shipment_id' => $shipment->shipment_id,
                     'product_id' => $products[$shipmentItem['product']]->product_id,
                     'quantity' => $shipmentItem['quantity'],
+                ]);
+            }
+        }
+
+        // --- Add Goods Receipts ---
+        // Based on POs at indices 4 to 8 which are Confirmed, and index 11 which is Completed
+        $receiptDefinitions = [
+            ['po_index' => 4, 'received_by' => $warehouseUser->user_id, 'date' => now()->subDays(5)],
+            ['po_index' => 5, 'received_by' => $warehouseUsers->last()->user_id, 'date' => now()->subDays(4)],
+            ['po_index' => 6, 'received_by' => $warehouseUser->user_id, 'date' => now()->subDays(3)],
+            ['po_index' => 7, 'received_by' => $warehouseUsers->last()->user_id, 'date' => now()->subDays(2)],
+            ['po_index' => 11, 'received_by' => $warehouseUser->user_id, 'date' => now()->subDays(6)], // for the Completed PO
+        ];
+
+        // Retrieve created POs directly from DB to get their items
+        $createdPOs = PurchaseOrder::with('items.product')->orderBy('po_id')->get();
+        
+        foreach ($receiptDefinitions as $def) {
+            $po = $createdPOs[$def['po_index']];
+            
+            $receipt = GoodsReceipt::create([
+                'po_id' => $po->po_id,
+                'received_by' => $def['received_by'],
+                'date' => $def['date'],
+            ]);
+
+            foreach ($po->items as $poItem) {
+                GoodsReceiptItem::create([
+                    'receipt_id' => $receipt->receipt_id,
+                    'product_id' => $poItem->product_id,
+                    'quantity' => $poItem->quantity, // assuming they received what was ordered
                 ]);
             }
         }
